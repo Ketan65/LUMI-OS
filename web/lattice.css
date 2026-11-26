@@ -1,0 +1,1062 @@
+/* ============================================================================
+   LUMI // SOVEREIGN LATTICE-AIP COMMAND OS (v5.0)
+   Design Architecture: Anduril Lattice × Palantir AIP × Devin Workbench
+   Physics: Cursor-Tracked Specular Titanium Borders + Volumetric Subsurface Light
+   ============================================================================ */
+
+:root {
+  --bg-void: #030509;
+  --bg-obsidian: #070a11;
+  --bg-surface: rgba(11, 15, 25, 0.76);
+  --bg-elevated: rgba(17, 23, 38, 0.84);
+  --bg-hover: rgba(28, 37, 58, 0.65);
+
+  --border-hairline: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --accent: #00e5ff;
+  --accent-soft: rgba(0, 229, 255, 0.12);
+  --accent-glow: rgba(0, 229, 255, 0.34);
+  --accent-secondary: #6366f1;
+  --signal-emerald: #10b981;
+  --signal-amber: #f59e0b;
+  --signal-crimson: #f43f5e;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #526077;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --mx: 50vw;
+  --my: 50vh;
+}
+
+[data-preset="aether"] {
+  --accent: #818cf8;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --accent-glow: rgba(129, 140, 248, 0.38);
+  --accent-secondary: #c084fc;
+}
+
+[data-preset="stealth"] {
+  --accent: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.13);
+  --accent-glow: rgba(16, 185, 129, 0.34);
+  --accent-secondary: #38bdf8;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  selection-background-color: var(--accent-soft);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Custom Precision Scrollbars */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.18); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.35); }
+
+/* ============================================================================
+   VOLUMETRIC ATMOSPHERE & ARCHITECTURAL PRECISION GRID
+   ============================================================================ */
+.spatial-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(900px circle at 50% -10%, var(--accent-soft), transparent 62%),
+    radial-gradient(650px circle at 85% 88%, rgba(99, 102, 241, 0.07), transparent 60%),
+    linear-gradient(180deg, #04070d 0%, #020408 100%);
+}
+
+.architectural-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 25%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 25%, transparent 90%);
+}
+
+/* ============================================================================
+   SPECULAR TITANIUM PANELS (Cursor-Reactive Edge Lighting)
+   ============================================================================ */
+.spec-panel {
+  position: relative;
+  background: var(--bg-surface);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  box-shadow:
+    0 18px 40px -15px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.spec-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    420px circle at calc(var(--mx) - var(--px, 0px)) calc(var(--my) - var(--py, 0px)),
+    var(--accent-glow),
+    rgba(255, 255, 255, 0.08) 38%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Tactical Corner Micro-Reticles (Anduril Lattice signature) */
+.reticle-corners::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--accent) 1px, transparent 1px) 0 0,
+    linear-gradient(to bottom, var(--accent) 1px, transparent 1px) 0 0,
+    linear-gradient(to left, var(--accent) 1px, transparent 1px) 100% 0,
+    linear-gradient(to bottom, var(--accent) 1px, transparent 1px) 100% 0,
+    linear-gradient(to right, var(--accent) 1px, transparent 1px) 0 100%,
+    linear-gradient(to top, var(--accent) 1px, transparent 1px) 0 100%,
+    linear-gradient(to left, var(--accent) 1px, transparent 1px) 100% 100%,
+    linear-gradient(to top, var(--accent) 1px, transparent 1px) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  opacity: 0.35;
+}
+
+/* ============================================================================
+   TOP GLOBAL COMMAND RIBBON
+   ============================================================================ */
+.os-shell {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: 52px 1fr 28px;
+  width: 100vw;
+  height: 100vh;
+}
+
+.top-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: rgba(5, 8, 15, 0.82);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-hairline);
+  gap: 16px;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 240px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-soft), rgba(255,255,255,0.03));
+  border: 1px solid var(--accent-glow);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  box-shadow: 0 0 20px -4px var(--accent-glow);
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Segmented Workspace Switcher */
+.workspace-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(12, 17, 29, 0.85);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+}
+
+.ws-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ws-tab:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ws-tab.active {
+  color: var(--text-primary);
+  background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 0 16px -4px var(--accent-glow);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ws-tab.active svg {
+  color: var(--accent);
+}
+
+/* Right Ribbon Controls */
+.ribbon-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: rgba(15, 21, 35, 0.78);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ctrl-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.ctrl-chip.active {
+  border-color: var(--accent-glow);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.status-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal-emerald);
+  box-shadow: 0 0 8px var(--signal-emerald);
+}
+
+.kbd-hint {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+   MAIN WORKSPACE DECKS
+   ============================================================================ */
+.deck-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 12px 14px;
+}
+
+.deck-view {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.deck-view.active {
+  display: grid;
+  animation: deckFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes deckFadeIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.996); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* DECK 1: COMMAND DECK (3-Column Spatial Layout) */
+#deckCommand.active {
+  grid-template-columns: 276px minmax(0, 1fr) 360px;
+  gap: 12px;
+}
+
+/* DECK 2: AGENTIC IDE (File Explorer | Code/Diff Canvas | Swarm & Test Console) */
+#deckIde.active {
+  grid-template-columns: 260px minmax(0, 1.35fr) 390px;
+  gap: 12px;
+}
+
+/* DECK 3: NEURAL TOPOLOGY & RLVR GYM */
+#deckTopology.active {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+}
+
+/* DECK 4: SECURITY & SENTRY */
+#deckSecurity.active {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.panel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  height: 100%;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.panel-header-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.panel-header-title svg {
+  color: var(--accent);
+}
+
+.micro-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.micro-badge.emerald {
+  color: var(--signal-emerald);
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.micro-badge.cyan {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+}
+
+.micro-badge.amber {
+  color: var(--signal-amber);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+/* ============================================================================
+   LEFT RAIL: HARDWARE TELEMETRY, BRAIN ROUTER & SUBAGENT FLEET
+   ============================================================================ */
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+}
+
+.metric-tile {
+  background: rgba(6, 9, 16, 0.6);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+
+.metric-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 99px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+.router-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 12px;
+}
+
+.router-btn {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(6, 9, 16, 0.55);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.router-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.router-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+  color: var(--text-primary);
+}
+
+.router-btn-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  display: block;
+}
+
+.router-btn-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 1px;
+}
+
+.fleet-list {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+
+.fleet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(6, 9, 16, 0.5);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fleet-item:hover {
+  border-color: var(--accent-glow);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ============================================================================
+   CENTER STREAM: PALANTIR AIP AGENTIC REASONING & EXECUTION TIMELINE
+   ============================================================================ */
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chat-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 92%;
+  animation: msgSlide 0.2s ease-out;
+}
+
+@keyframes msgSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-row.user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.msg-row.assistant {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 100%;
+}
+
+.msg-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-bubble {
+  background: linear-gradient(180deg, rgba(30, 41, 66, 0.72), rgba(18, 25, 43, 0.82));
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  border-radius: 12px 12px 3px 12px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+}
+
+.assistant-card {
+  background: rgba(8, 12, 21, 0.68);
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px 12px 12px 4px;
+  padding: 14px 16px;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.assistant-card pre {
+  background: #05070c;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.assistant-card code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(255,255,255,0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.assistant-card pre code {
+  background: transparent;
+  padding: 0;
+}
+
+/* Execution Trace Timeline Pills (Palantir AIP Traceability) */
+.trace-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.trace-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: rgba(12, 18, 32, 0.78);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.trace-step.running {
+  border-color: var(--accent-glow);
+  color: var(--accent);
+}
+
+.trace-step.done {
+  border-left: 2px solid var(--signal-emerald);
+}
+
+/* Prompt Composer Dock */
+.composer-dock {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-hairline);
+  background: rgba(6, 9, 16, 0.72);
+}
+
+.quick-directives {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.directive-pill {
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.directive-pill:hover {
+  border-color: var(--accent-glow);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.composer-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(3, 5, 10, 0.85);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 6px 8px 6px 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.composer-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.composer-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  resize: none;
+  height: 24px;
+  max-height: 110px;
+}
+
+.composer-input::placeholder {
+  color: var(--text-muted);
+}
+
+.icon-action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-action-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.icon-action-btn.recording {
+  color: #fff;
+  background: var(--signal-crimson);
+  border-color: var(--signal-crimson);
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.55);
+}
+
+.send-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid var(--accent-glow);
+  background: linear-gradient(180deg, var(--accent-soft), rgba(0, 229, 255, 0.05));
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.send-btn:hover {
+  background: var(--accent);
+  color: #020408;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+/* ============================================================================
+   RIGHT COLUMN: THREE.JS 3D VOLUMETRIC CORE & CONTEXTUAL INSPECTOR
+   ============================================================================ */
+.core-viewport-card {
+  height: 270px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.core-canvas-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  background: radial-gradient(circle at center, rgba(0, 229, 255, 0.07), transparent 70%);
+}
+
+#threeCoreCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.core-hud-overlay {
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.core-hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Artifact & Live Code Inspector */
+.inspector-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.inspector-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.insp-tab {
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.insp-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.inspector-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* ============================================================================
+   AGENTIC IDE WORKBENCH (SWARM 4-AGENT DAG + CODE CANVAS)
+   ============================================================================ */
+.swarm-dag-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.dag-node {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(5, 8, 15, 0.68);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dag-node.passed {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--signal-emerald);
+}
+
+.dag-node.running {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 14px var(--accent-soft);
+}
+
+.file-tree-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.file-tree-item:hover {
+  background: rgba(255,255,255,0.04);
+  color: var(--text-primary);
+}
+
+.file-tree-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-glow);
+}
+
+.code-editor-view {
+  flex: 1;
+  overflow: auto;
+  padding: 14px 16px;
+  background: #04060b;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  white-space: pre;
+}
+
+/* ============================================================================
+   BOTTOM TACTICAL TELEMETRY STATUS DOCK
+   ============================================================================ */
+.bottom-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: rgba(4, 6, 12, 0.9);
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dock-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ============================================================================
+   CMD+K RAYCAST COMMAND PALETTE MODAL
+   ============================================================================ */
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(2, 4, 9, 0.72);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 13vh;
+}
+
+.palette-backdrop.open {
+  display: flex;
+}
+
+.palette-modal {
+  width: 620px;
+  max-width: 92vw;
+  background: #090d17;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--accent-soft);
+  overflow: hidden;
+}
+
+.palette-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.palette-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.palette-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.palette-item:hover, .palette-item.selected {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.cyber-input-clean {
+  width: 100%;
+  background: rgba(3, 5, 10, 0.8);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.cyber-input-clean:focus {
+  border-color: var(--accent);
+}
+
+@media (max-width: 1200px) {
+  #deckCommand.active { grid-template-columns: 240px 1fr; }
+  #deckCommand .right-col-hide { display: none; }
+}

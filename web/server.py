@@ -227,7 +227,12 @@ class WorkstationOptimizeIn(BaseModel):
 # Isliye: Host header + Origin header dono local hone chahiye.
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 MAX_AUDIO_BYTES = 15 * 1024 * 1024
-ASSETS = {"app.js": "text/javascript", "style.css": "text/css"}
+ASSETS = {
+    "app.js": "text/javascript",
+    "style.css": "text/css",
+    "lattice.js": "text/javascript",
+    "lattice.css": "text/css",
+}
 
 
 def _host_only(value: str) -> str:
@@ -1301,6 +1306,10 @@ def create_app(orchestrator) -> FastAPI:
 
     @app.get("/")
     def index() -> FileResponse:
+        return FileResponse(WEB_DIR / "lattice_os.html")
+
+    @app.get("/classic")
+    def classic_index() -> FileResponse:
         return FileResponse(WEB_DIR / "index.html")
 
     @app.get("/static/{name}")

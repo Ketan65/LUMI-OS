@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" data-preset="lattice">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUMI // Sovereign Autonomous Intelligence OS</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050811'/><polygon points='32,10 52,21 52,43 32,54 12,43 12,21' fill='none' stroke='%2300e5ff' stroke-width='3.5'/><circle cx='32' cy='32' r='7' fill='%2300e5ff'/></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <link rel="stylesheet" href="/static/lattice.css?v=5.0" />
+</head>
+<body>
+  <div class="spatial-backdrop" aria-hidden="true"></div>
+  <div class="architectural-grid" aria-hidden="true"></div>
+
+  <div class="os-shell">
+    <!-- ===================================================================
+         TOP GLOBAL COMMAND RIBBON
+         =================================================================== -->
+    <header class="top-ribbon">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            LUMI <span style="color:var(--text-muted);font-weight:400;">//</span> <span style="color:var(--accent);">LATTICE-AIP</span>
+          </div>
+          <div class="brand-sub" id="ribbonSubStatus">SOVEREIGN AUTONOMOUS ENGINEERING OS</div>
+        </div>
+      </div>
+
+      <!-- Segmented Workspace Architecture Switcher -->
+      <nav class="workspace-tabs" aria-label="Primary Workspaces">
+        <button class="ws-tab active" data-deck="deckCommand">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          COMMAND DECK
+        </button>
+        <button class="ws-tab" data-deck="deckIde">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          AGENTIC IDE
+        </button>
+        <button class="ws-tab" data-deck="deckTopology">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          NEURAL &amp; RLVR
+        </button>
+        <button class="ws-tab" data-deck="deckSecurity">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          VAPT &amp; SENTRY
+        </button>
+      </nav>
+
+      <!-- Right Tactical Controls -->
+      <div class="ribbon-controls">
+        <button class="ctrl-chip" id="openPaletteBtn" title="Open Omni-Command Palette (Ctrl+K)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>DIRECTIVES</span>
+          <span class="kbd-hint">Ctrl+K</span>
+        </button>
+
+        <button class="ctrl-chip" id="presetCycleBtn" title="Cycle Spatial Lighting Spectrum">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>
+          <span id="presetLabel">LATTICE</span>
+        </button>
+
+        <button class="ctrl-chip" id="ttsToggleBtn" title="Toggle Neural Kokoro Auto-Voice">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="ttsStatusLabel">VOICE OFF</span>
+        </button>
+
+        <div class="ctrl-chip" title="Live Brain Inference Engine">
+          <span class="status-led" id="engineLed"></span>
+          <span id="activeModelLabel">hermes3:latest</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE DECK CONTAINER
+         =================================================================== -->
+    <main class="deck-container">
+
+      <!-- ─────────────────────────────────────────────────────────────────
+           DECK 1: UNIFIED SOVEREIGN COMMAND DECK
+           ───────────────────────────────────────────────────────────────── -->
+      <section id="deckCommand" class="deck-view active">
+        <!-- LEFT COLUMN: Hardware Vitals + Sovereign Brain Router + Isolated Subagents -->
+        <div class="panel-col">
+          <div class="spec-panel reticle-corners">
+            <div class="panel-header">
+              <span class="panel-header-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                WORKSTATION VITALS
+              </span>
+              <span class="micro-badge emerald" id="vitalsBadge">CUDA READY</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-tile">
+                <div class="metric-label">CPU LOAD</div>
+                <div class="metric-val" id="valCpu">--%</div>
+                <div class="metric-bar"><div class="metric-bar-fill" id="barCpu" style="width:18%;"></div></div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">RAM USAGE</div>
+                <div class="metric-val" id="valRam">--%</div>
+                <div class="metric-bar"><div class="metric-bar-fill" id="barRam" style="width:52%;"></div></div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">POWER CELL</div>
+                <div class="metric-val" id="valBat">100%</div>
+                <div class="metric-bar"><div class="metric-bar-fill" id="barBat" style="width:100%;background:var(--signal-emerald);"></div></div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">API REFLEX</div>
+                <div class="metric-val" id="valPing">0.9ms</div>
+                <div class="metric-bar"><div class="metric-bar-fill" style="width:94%;background:var(--signal-emerald);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Mode Brain Router -->
+          <div class="spec-panel">
+            <div class="panel-header">
+              <span class="panel-header-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
+                BRAIN ROUTER POLICY
+              </span>
+              <span class="micro-badge cyan" id="policyBadge">PREFER_LOCAL</span>
+            </div>
+            <div class="router-selector">
+              <button class="router-btn active" data-model="local">
+                <span class="router-btn-name">LOCAL GPU</span>
+                <span class="router-btn-sub">100% Free · RTX VRAM</span>
+              </button>
+              <button class="router-btn" data-model="hybrid">
+                <span class="router-btn-name">HYBRID AUTO</span>
+                <span class="router-btn-sub">Local + 550B Escalate</span>
+              </button>
+              <button class="router-btn" data-model="cloud">
+                <span class="router-btn-name">NIM 550B</span>
+                <span class="router-btn-sub">Nemotron Ultra Cloud</span>
+              </button>
+              <button class="router-btn" data-model="gemini">
+                <span class="router-btn-name">GEMINI 3</span>
+                <span class="router-btn-sub">Flash Multimodal</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Context-Isolated Subagents Dispatch -->
+          <div class="spec-panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+            <div class="panel-header">
+              <span class="panel-header-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg>
+                ISOLATED SUBAGENTS
+              </span>
+              <span class="micro-badge">0 ROT</span>
+            </div>
+            <div class="fleet-list">
+              <div class="fleet-item" data-cmd="/subagent research Map core architecture and active entrypoints">
+                <div>
+                  <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;">RESEARCH_AGENT</div>
+                  <div style="font-size:10.5px;color:var(--text-muted);">Parallel AST &amp; grep exploration</div>
+                </div>
+                <span class="micro-badge emerald">READY</span>
+              </div>
+              <div class="fleet-item" data-cmd="/subagent verifier Run pytest verification check on workspace">
+                <div>
+                  <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;">VERIFIER_AGENT</div>
+                  <div style="font-size:10.5px;color:var(--text-muted);">Isolated pytest &amp; syntax gate</div>
+                </div>
+                <span class="micro-badge emerald">READY</span>
+              </div>
+              <div class="fleet-item" data-cmd="/ui http://127.0.0.1:8765">
+                <div>
+                  <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;">BROWSER_PLAYWRIGHT</div>
+                  <div style="font-size:10.5px;color:var(--text-muted);">Headless Chromium DOM &amp; JS verifier</div>
+                </div>
+                <span class="micro-badge cyan">LIVE</span>
+              </div>
+              <div class="fleet-item" data-cmd="/rlvr">
+                <div>
+                  <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;">RLVR_REWARD_GYM</div>
+                  <div style="font-size:10.5px;color:var(--text-muted);">Verifiable +1.0/-1.0 GRPO collector</div>
+                </div>
+                <span class="micro-badge">ACTIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER COLUMN: Agentic Execution Stream & Composer -->
+        <div class="spec-panel chat-panel">
+          <div class="panel-header">
+            <span class="panel-header-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              SOVEREIGN EXECUTION STREAM // UNDERSTAND → PLAN → VERIFY
+            </span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="micro-badge" id="stepBudgetBadge">25-STEP LOOP · PARALLEL I/O</span>
+              <button class="directive-pill" id="newSessionBtn" title="Start Fresh Session">NEW SESSION</button>
+            </div>
+          </div>
+
+          <div class="chat-stream" id="chatStream">
+            <div class="msg-row assistant">
+              <div class="msg-meta">
+                <span style="color:var(--accent);">LUMI // CORE</span>
+                <span>SYSTEM INITIALIZED · ZERO-TRUST GATE ACTIVE</span>
+              </div>
+              <div class="assistant-card">
+                <strong>Sovereign Command OS online.</strong> Parallel read-only tool batching, pre-save <code>ast.parse</code> syntax rollback, post-edit <code>pytest</code> auto-verification, and Playwright live UI verification are active.<br /><br />
+                 lock any external repository with <code>/open &lt;folder_path&gt;</code>, synthesize an AST blueprint with <code>/architect &lt;goal&gt;</code>, or issue a direct engineering mission below.
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-dock">
+            <div class="quick-directives">
+              <button class="directive-pill" data-prompt="/architect Design a modular FastAPI rate-limiter middleware">/architect Blueprint</button>
+              <button class="directive-pill" data-prompt="/rlvr">/rlvr Reward Telemetry</button>
+              <button class="directive-pill" data-prompt="/briefing">/briefing Executive Digest</button>
+              <button class="directive-pill" data-prompt="/vapt surface">/vapt Security Audit</button>
+              <button class="directive-pill" data-prompt="/repo map">/repo AST Call-Graph</button>
+              <button class="directive-pill" data-prompt="/missions">/missions Async Queue</button>
+            </div>
+            <div class="composer-box">
+              <textarea id="chatInput" class="composer-input" placeholder="Issue an engineering directive, /open <repo_path>, or press Mic to speak..." rows="1"></textarea>
+              <button class="icon-action-btn" id="micRecordBtn" title="Hold or Click to Speak (Whisper CUDA STT)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="send-btn" id="sendChatBtn">
+                <span>EXECUTE</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Three.js 3D Spatial Neural Core + Live Execution Inspector -->
+        <div class="panel-col right-col-hide">
+          <div class="spec-panel reticle-corners core-viewport-card">
+            <div class="panel-header">
+              <span class="panel-header-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="10" ry="4"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+                VOLUMETRIC NEURAL CORE
+              </span>
+              <span class="micro-badge cyan" id="coreStateBadge">IDLE · 60 FPS</span>
+            </div>
+            <div class="core-canvas-wrap">
+              <canvas id="threeCoreCanvas"></canvas>
+              <div class="core-hud-overlay">
+                <div class="core-hud-row">
+                  <span>WEBGL2 // GYRO-SYNAPSE</span>
+                  <span id="coreFpsReadout">60 FPS</span>
+                </div>
+                <div class="core-hud-row">
+                  <span id="coreVectorReadout">TEMP: 0.10 (CODING LOCK)</span>
+                  <span>FFT AUDIO LINKED</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-panel inspector-card">
+            <div class="panel-header">
+              <span class="panel-header-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                LIVE ARTIFACT &amp; TRACE INSPECTOR
+              </span>
+              <span class="micro-badge" id="toolCountBadge">120+ TOOLS</span>
+            </div>
+            <div class="inspector-tabs">
+              <button class="insp-tab active" data-itab="trace">EXECUTION LOG</button>
+              <button class="insp-tab" data-itab="code">LATEST CODE</button>
+              <button class="insp-tab" data-itab="facts">MEMORY VAULT</button>
+            </div>
+            <div class="inspector-body" id="inspectorBody">
+              <div style="color:var(--text-muted);line-height:1.6;">
+                [SYSTEM] Waiting for tool execution stream...<br />
+                • Parallel Read-Only Batcher: ARMED<br />
+                • Pre-Write AST Syntax Gate: ARMED<br />
+                • Post-Edit Auto-Pytest Runner: ARMED<br />
+                • RLVR Trajectory Recorder: ARMED
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────────
+           DECK 2: AGENTIC IDE & 4-AGENT SWARM WORKBENCH
+           ───────────────────────────────────────────────────────────────── -->
+      <section id="deckIde" class="deck-view">
+        <!-- Left File Explorer & Project Launcher -->
+        <div class="spec-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-header">
+            <span class="panel-header-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              SWARM WORKSPACE FILES
+            </span>
+            <span class="micro-badge cyan" id="ideFileCount">0 FILES</span>
+          </div>
+          <div style="padding:12px;border-bottom:1px solid var(--border-hairline);display:flex;flex-direction:column;gap:8px;">
+            <input id="ideGoalInput" class="cyber-input-clean" placeholder="Specify multi-file software goal..." />
+            <div style="display:flex;gap:6px;">
+              <input id="ideNameInput" class="cyber-input-clean" placeholder="project_folder" style="flex:1;" />
+              <button class="send-btn" id="ideBuildBtn">BUILD</button>
+            </div>
+          </div>
+          <div style="padding:8px;flex:1;overflow-y:auto;" id="ideFileTree"></div>
+        </div>
+
+        <!-- Center Code Canvas -->
+        <div class="spec-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-header">
+            <span class="panel-header-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span id="ideActiveFile">workspace/select_file.py</span>
+            </span>
+            <button class="directive-pill" id="ideCopyCodeBtn">COPY SOURCE</button>
+          </div>
+          <div class="swarm-dag-bar">
+            <div class="dag-node" id="dagArch"><span>01 ARCHITECT</span><span>●</span></div>
+            <div class="dag-node" id="dagCode"><span>02 CODER</span><span>●</span></div>
+            <div class="dag-node" id="dagTest"><span>03 TESTER</span><span>●</span></div>
+            <div class="dag-node" id="dagHeal"><span>04 DEBUGGER</span><span>●</span></div>
+          </div>
+          <div class="code-editor-view" id="ideCodeCanvas"># Select or build a Swarm project to inspect verified source files.</div>
+        </div>
+
+        <!-- Right Verification & Unit Test Console -->
+        <div class="spec-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-header">
+            <span class="panel-header-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              VERIFICATION &amp; TEST CONSOLE
+            </span>
+            <span class="micro-badge emerald" id="ideTestBadge">READY</span>
+          </div>
+          <div class="code-editor-view" id="ideTerminalOut" style="background:transparent;white-space:pre-wrap;color:var(--text-secondary);">[SWARM-PIPELINE] Standing by for autonomous multi-agent build...</div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────────
+           DECK 3: NEURAL TOPOLOGY, AST CALL-GRAPH & RLVR REWARD GYM
+           ───────────────────────────────────────────────────────────────── -->
+      <section id="deckTopology" class="deck-view">
+        <div class="spec-panel reticle-corners" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-header">
+            <span class="panel-header-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              INTERACTIVE REPOSITORY AST &amp; KNOWLEDGE TOPOLOGY
+            </span>
+            <button class="directive-pill" id="refreshGraphBtn">REFRESH TOPOLOGY</button>
+          </div>
+          <div style="flex:1;position:relative;min-height:0;">
+            <canvas id="topologyCanvas" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-col">
+          <div class="spec-panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+            <div class="panel-header">
+              <span class="panel-header-title">RLVR &amp; DPO EVOLUTION TELEMETRY</span>
+              <button class="directive-pill" id="triggerRlvrCheckBtn">SYNC</button>
+            </div>
+            <div class="inspector-body" id="rlvrStatsBox" style="white-space:pre-wrap;line-height:1.65;">Loading verifiable-reward telemetry...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────────────────────────────────────────────
+           DECK 4: CYBER-SENTINEL AST VAPT & ZERO-TRUST ZONE MATRIX
+           ───────────────────────────────────────────────────────────────── -->
+      <section id="deckSecurity" class="deck-view">
+        <div class="spec-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-header">
+            <span class="panel-header-title">CYBER-SENTINEL AST TAINT &amp; CWE SCANNER</span>
+            <button class="send-btn" id="runSurfaceAuditBtn" style="height:26px;padding:0 10px;">RUN SURFACE AUDIT</button>
+          </div>
+          <div style="padding:12px;border-bottom:1px solid var(--border-hairline);display:flex;gap:8px;">
+            <input id="vaptTargetInput" class="cyber-input-clean" placeholder="Target file path (e.g. web/server.py)..." style="flex:1;" />
+            <button class="directive-pill" id="runDeepScanBtn">DEEP SCAN</button>
+          </div>
+          <div class="code-editor-view" id="vaptReportOut" style="background:transparent;white-space:pre-wrap;">Select "RUN SURFACE AUDIT" or enter a Python module path to inspect CWE/CVSS taint posture.</div>
+        </div>
+
+        <div class="spec-panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-header">
+            <span class="panel-header-title">ZERO-TRUST SAFETY GATE &amp; WORKSTATION OPTIMIZER</span>
+            <button class="directive-pill" id="optimizeRamBtn">OPTIMIZE RAM</button>
+          </div>
+          <div class="inspector-body" id="securityMatrixOut" style="line-height:1.75;">
+            <div style="margin-bottom:12px;color:var(--text-primary);font-weight:600;">IMMUTABLE ZONE POLICY MATRIX</div>
+            <div style="padding:10px;border:1px solid var(--border-hairline);border-radius:8px;margin-bottom:8px;">
+              <span class="micro-badge emerald">AUTO</span> &nbsp;<strong>./workspace/ &amp; Active /open Project</strong> — AST-guarded surgical edit + automatic dated backup
+            </div>
+            <div style="padding:10px;border:1px solid var(--border-hairline);border-radius:8px;margin-bottom:8px;">
+              <span class="micro-badge amber">ASK</span> &nbsp;<strong>Tainted Turns (Web / External Input)</strong> — Prompt-injection shield escalates side-effects to explicit human approval
+            </div>
+            <div style="padding:10px;border:1px solid rgba(244,63,94,0.3);border-radius:8px;">
+              <span class="micro-badge" style="color:var(--signal-crimson);border-color:rgba(244,63,94,0.4);">BLOCK</span> &nbsp;<strong>LUMI Core Kernel (core/, safety/, brain/, config.yaml)</strong> — Self-modification strictly prohibited
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===================================================================
+         BOTTOM TACTICAL TELEMETRY DOCK
+         =================================================================== -->
+    <footer class="bottom-dock">
+      <div class="dock-group">
+        <span class="dock-item"><span class="status-led"></span> KERNEL: ONLINE</span>
+        <span class="dock-item" id="dockSession">SESSION: --</span>
+        <span class="dock-item" id="dockUptime">UPTIME: 0s</span>
+      </div>
+      <div class="dock-group">
+        <span class="dock-item">AST GUARD: ENFORCED</span>
+        <span class="dock-item">PLAYWRIGHT VERIFIER: READY</span>
+        <a href="/classic" style="color:var(--text-muted);text-decoration:none;">LEGACY HUD ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- CMD+K OMNI-DIRECTIVE PALETTE -->
+  <div class="palette-backdrop" id="paletteBackdrop">
+    <div class="palette-modal">
+      <div class="palette-search-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="paletteInput" class="palette-input" placeholder="Search LUMI directives, brain modes, subagents, or tools..." />
+        <span class="kbd-hint">ESC</span>
+      </div>
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <script src="/static/lattice.js?v=5.0"></script>
+</body>
+</html>
