@@ -31,6 +31,7 @@ ROLE_ALLOWLISTS: dict[str, set[str]] = {
         "run_python",
         "run_command",
         "grep_search",
+        "verify_web_ui",
     },
     "scout": {
         "web_search",
@@ -38,6 +39,13 @@ ROLE_ALLOWLISTS: dict[str, set[str]] = {
         "browse_page",
         "read_file",
         "search_files",
+    },
+    "browser": {
+        "verify_web_ui",
+        "browse_page",
+        "web_read",
+        "read_file",
+        "list_files",
     },
 }
 
@@ -55,6 +63,11 @@ ROLE_PROMPTS: dict[str, str] = {
     "scout": (
         "You are LUMI's isolated Scout Subagent. Gather web or workspace facts quickly "
         "and return ONLY a concise distilled brief under 1000 characters."
+    ),
+    "browser": (
+        "You are LUMI's isolated Browser UI Verifier Subagent. Use `verify_web_ui` to "
+        "open target localhost/web URLs, click selectors, inspect JS console/page errors, "
+        "and return ONLY a concise UI verification summary under 1000 characters."
     ),
 }
 
@@ -245,8 +258,8 @@ def register_subagent_tools(
                 "properties": {
                     "role": {
                         "type": "string",
-                        "description": "Subagent specialization: 'research' (read-only code inspection), 'verifier' (tests/checks), or 'scout' (web/doc lookup).",
-                        "enum": ["research", "verifier", "scout"],
+                        "description": "Subagent specialization: 'research' (read-only code inspection), 'verifier' (tests/checks), 'scout' (web/doc lookup), or 'browser' (Playwright live UI verifier).",
+                        "enum": ["research", "verifier", "scout", "browser"],
                         "default": "research",
                     },
                     "task": {

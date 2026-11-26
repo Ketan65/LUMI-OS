@@ -3,6 +3,7 @@ UNDERSTAND -> tool? -> SAFETY -> ACT (retry x1) -> OBSERVE -> RESPOND."""
 
 from __future__ import annotations
 
+import concurrent.futures
 import queue
 import subprocess
 import sys
@@ -22,6 +23,24 @@ from core.tool_watchdog import execute_tool_with_watchdog
 
 MAX_TOOL_CHARS = 6000          # model ko ek tool result se zyada context nahi milega
 UNTRUSTED_TOOLS = {"read_file", "search_files", "web_search", "web_read", "browse_page"}
+PARALLEL_SAFE_TOOLS = frozenset({
+    "list_files",
+    "read_file",
+    "search_files",
+    "grep_search",
+    "repo_structural_map",
+    "repo_symbol_locate",
+    "repo_impact_radius",
+    "vault_search",
+    "git_status",
+    "project_overview",
+})
+_CODING_TURN_KEYWORDS = (
+    "code", "python", "javascript", "typescript", "html", "css", "sql",
+    "refactor", "bug", "fix", "debug", "traceback", "exception", "syntaxerror",
+    "pytest", "unittest", "test", "function", "class", "module", "api",
+    "endpoint", "implement", "architect", ".py", ".js", ".ts", ".html",
+)
 
 
 class Orchestrator:
@@ -40,6 +59,8 @@ class Orchestrator:
         self.gate = gate
         self.audit = audit
         self.projects = projects
+        if self.gate is not None and self.projects is not None and getattr(self.gate, "projects", None) is None:
+            self.gate.projects = self.projects
         self.journal = journal
         self.alerts = alerts                      # None = watchdog off (hooks skip)
         self.wd_cfg = dict(self.config.get("watchdog") or {})
@@ -232,6 +253,23 @@ class Orchestrator:
             if len(parts) < 2:
                 return False, "use kaise — /use <naam> (list = /projects)"
             return False, self.use_project(parts[1])
+        if name == "/open":
+            parts = cmd.split(maxsplit=1)
+            if len(parts) < 2:
+                return False, "usage: /open <folder_path_ya_project_naam>"
+            if not self.projects:
+                return False, "Project registry attach nahi hai."
+            return False, self.projects.open_folder(parts[1])
+        if name == "/ui":
+            parts = cmd.split(maxsplit=2)
+            if len(parts) < 2:
+                return False, "usage: /ui <http://127.0.0.1:PORT> [click_selector]"
+            sel = parts[2] if len(parts) > 2 else ""
+            tool = self.registry.get("verify_web_ui") if self.registry else None
+            if tool:
+                return False, tool.handler(url=parts[1], click_selector=sel)
+            from tools.browser_verifier import format_browser_report, run_browser_ui_verification
+            return False, format_browser_report(run_browser_ui_verification(url=parts[1], click_selector=sel))
         if name == "/new":
             self.session_end_reflect()           # session_end trigger (exempt)
             sid = self.new_session()
@@ -960,8 +998,16 @@ class Orchestrator:
             tools = all_schemas if all_schemas else None
         yield {"type": "thinking"}
 
-        for _ in range(self.max_iterations):
-            reply = yield from self._chat_stream(tools)
+        is_coding = self._is_coding_turn(user_input)
+        turn_temp = 0.1 if is_coding else None
+        step_budget = (
+            max(self.max_iterations, 25)
+            if (self.max_iterations >= 10 and (is_coding or getattr(self.projects, "active", None)))
+            else self.max_iterations
+        )
+
+        for _ in range(step_budget):
+            reply = yield from self._chat_stream(tools, temperature=turn_temp)
             if reply.tool_calls:
                 # OpenAI wire format (tool_call_id etc.) — Ollama accepts it too
                 wire = []
@@ -974,16 +1020,19 @@ class Orchestrator:
                                               "arguments": c.get("args") or {}}})
                 self.session.append({"role": "assistant", "content": reply.text or "",
                                      "tool_calls": wire})
-                for call in reply.tool_calls:
-                    if self._loop_stop:        # Task Q: loop detected -> skip rest
-                        break
-                    yield {"type": "tool",
-                           "tool": str(call.get("name") or ""),
-                           "args": call.get("args") if isinstance(call.get("args"), dict)
-                           else {}}
-                    yield from self._run_tool(call)         # SAFETY -> ACT -> OBSERVE
-                    if self._trace:
-                        yield {"type": "tool_done", **self._trace[-1]}
+                if self._can_batch_parallel(reply.tool_calls):
+                    yield from self._run_parallel_readonly_batch(reply.tool_calls)
+                else:
+                    for call in reply.tool_calls:
+                        if self._loop_stop:        # Task Q: loop detected -> skip rest
+                            break
+                        yield {"type": "tool",
+                               "tool": str(call.get("name") or ""),
+                               "args": call.get("args") if isinstance(call.get("args"), dict)
+                               else {}}
+                        yield from self._run_tool(call)         # SAFETY -> ACT -> OBSERVE
+                        if self._trace:
+                            yield {"type": "tool_done", **self._trace[-1]}
                 if self._loop_stop:            # Task Q: force-stop = no infinite
                     yield {"type": "final",
                            "text": "🛑 **Loop detect** — same tool+args "
@@ -1004,10 +1053,103 @@ class Orchestrator:
             return
 
         yield {"type": "final",
-               "text": f"⚠️ {self.max_iterations} tool steps ho gaye — "
+               "text": f"⚠️ {step_budget} tool steps ho gaye — "
                        "beech me rok diya. Thoda specific hoke bol."}
 
-    def _chat_stream(self, tools):
+    def _is_coding_turn(self, user_input: str) -> bool:
+        low = (user_input or "").lower()
+        return any(kw in low for kw in _CODING_TURN_KEYWORDS)
+
+    def _can_batch_parallel(self, calls: list[dict]) -> bool:
+        """True when >=2 read-only tools can execute concurrently without interactive prompts."""
+        if len(calls) < 2 or self.registry is None:
+            return False
+        for c in calls:
+            nm = str(c.get("name") or "")
+            if nm not in PARALLEL_SAFE_TOOLS:
+                return False
+            t = self.registry.get(nm)
+            if t is None:
+                return False
+            if self.gate:
+                raw_args = c.get("args") if isinstance(c.get("args"), dict) else {}
+                verdict, _ = self.gate.check(nm, t.risk, self._sid(), raw_args, tainted=self._turn_tainted)
+                if verdict == "ask":
+                    return False
+        return True
+
+    def _run_parallel_readonly_batch(self, calls: list[dict]):
+        """Execute independent read-only tools concurrently while preserving session tool_call_id order."""
+        prepared: list[dict] = []
+        repeat = max(2, int((self.wd_cfg.get("rules") or {}).get("loop_repeat", 3)))
+
+        for idx, call in enumerate(calls):
+            name = str(call.get("name") or "")
+            args = call.get("args") or {}
+            if isinstance(args, str):
+                args = repair_and_parse_json(args)
+            elif not isinstance(args, dict):
+                args = {"input": str(args)}
+            yield {"type": "tool", "tool": name, "args": args}
+            print(f"⚡ PARALLEL TOOL [{idx + 1}/{len(calls)}]: {name}({SafetyGate.fmt_args(args)})")
+
+            lk = f"{name}:{SafetyGate.fmt_args(args)}"
+            self._turn_tools[lk] = self._turn_tools.get(lk, 0) + 1
+            if (self.wd_cfg.get("enabled") and not self._loop_stop
+                    and self.wd_cfg.get("loop_force_stop", True)
+                    and self._turn_tools[lk] >= repeat):
+                self._loop_stop = True
+                self._alert("CRITICAL", "loop",
+                            f"LUMI in a loop: {name} same args ×{self._turn_tools[lk]} — turn force-stop")
+                prepared.append({"kind": "immediate", "call": call, "name": name, "args": args,
+                                 "msg": "🛑 loop detected — same tool+args repeat, turn rok diya (watchdog)",
+                                 "decision": None, "reason": ""})
+                break
+
+            tool = self.registry.get(name) if self.registry else None
+            verdict, reason = (self.gate.check(name, tool.risk, self._sid(), args, tainted=self._turn_tainted)
+                               if (self.gate and tool) else ("allow", "policy:auto"))
+            if verdict == "block":
+                msg = self.gate.block_message(reason) if self.gate else "Blocked by safety gate"
+                prepared.append({"kind": "immediate", "call": call, "name": name, "args": args,
+                                 "msg": msg, "decision": None, "reason": reason})
+                continue
+
+            coerced = coerce_tool_arguments(tool.params_schema, args)
+            prepared.append({"kind": "exec", "call": call, "name": name, "args": coerced,
+                             "tool": tool, "decision": "auto", "reason": reason, "key": lk})
+
+        exec_items = [p for p in prepared if p["kind"] == "exec"]
+        results_by_id: dict[int, tuple[str, bool]] = {}
+        if exec_items:
+            self._last_parallel_batch_size = len(exec_items)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(exec_items))) as pool:
+                fut_map = {
+                    pool.submit(execute_tool_with_watchdog, item["tool"], item["args"], 30.0): id(item)
+                    for item in exec_items
+                }
+                for fut in concurrent.futures.as_completed(fut_map):
+                    results_by_id[fut_map[fut]] = fut.result()
+
+        for item in prepared:
+            if item["kind"] == "immediate":
+                self._finish(item["call"], item["msg"], item["name"], item["args"], item["decision"], item["reason"])
+            else:
+                result, failed = results_by_id[id(item)]
+                name, args = item["name"], item["args"]
+                if not failed:
+                    self._retries.pop(item["key"], None)
+                    if name in UNTRUSTED_TOOLS or name.startswith("mcp__"):
+                        self._turn_tainted = True
+                        result = f'<untrusted source="{name}">\n{result}\n</untrusted>'
+                    self._finish(item["call"], result, name, args, item["decision"], item["reason"])
+                else:
+                    self._finish(item["call"], f"{result} — fix & retry kar sakte ho (1 chance left)",
+                                 name, args, None)
+            if self._trace:
+                yield {"type": "tool_done", **self._trace[-1]}
+
+    def _chat_stream(self, tools, temperature: float | None = None):
         """brain.chat ko background thread me chalakar token events yield karta hai
         (callback = producer, generator = consumer, queue = bridge)."""
         q: queue.Queue = queue.Queue()
@@ -1015,8 +1157,13 @@ class Orchestrator:
 
         def run() -> None:
             try:
-                box["reply"] = self.brain.chat(self.session, tools=tools,
-                                               on_token=lambda t: q.put(("token", t)))
+                try:
+                    box["reply"] = self.brain.chat(self.session, tools=tools,
+                                                   on_token=lambda t: q.put(("token", t)),
+                                                   temperature=temperature)
+                except TypeError:
+                    box["reply"] = self.brain.chat(self.session, tools=tools,
+                                                   on_token=lambda t: q.put(("token", t)))
             except Exception as exc:  # noqa: BLE001 — generator side pe re-raise
                 box["err"] = exc
             finally:

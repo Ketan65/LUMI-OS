@@ -133,7 +133,7 @@ def build_orchestrator(web: bool = False) -> Orchestrator | None:
     get_mcp_manager().init_from_config(config, registry)
     audit = AuditLog(memory.db_path)
     gate = SafetyGate(config, asker=cli.web_asker if web else cli.ask_user,
-                      audit=audit, is_web=web)
+                      audit=audit, is_web=web, projects=projects)
     gate.allowed_paths = allowed                 # same object — registered = allowed
 
     brain = build_router(config)
@@ -244,6 +244,8 @@ def build_orchestrator(web: bool = False) -> Orchestrator | None:
     orchestrator.dpo_flywheel = register_dpo_flywheel_tools(registry)
     from core.subagents import register_subagent_tools
     orchestrator.subagent_runner = register_subagent_tools(registry, orchestrator=orchestrator)
+    from tools.browser_verifier import register_browser_verifier_tools
+    register_browser_verifier_tools(registry, workspace_root=ws_path)
     # ── Phase 37–40: AUTONOMOUS IDLE HARVESTER & SELF-HEALING ENGINE ─────
     from core.idle_harvester import register_idle_harvester_tools, get_skill_harvester
     register_idle_harvester_tools(registry)

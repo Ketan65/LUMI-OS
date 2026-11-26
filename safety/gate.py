@@ -92,12 +92,14 @@ class SafetyGate:
     def __init__(self, config: dict,
                  asker: Callable[[str, dict], bool] | None = None,
                  audit: AuditLog | None = None,
-                 is_web: bool = False):
+                 is_web: bool = False,
+                 projects=None):
         self.perms = dict(config.get("permissions") or {})
         self.allowed_paths = list(config.get("allowed_paths") or [])
         self.asker = asker or (lambda *_: False)   # default NO if no UI attached
         self.audit = audit
         self.is_web = is_web
+        self.projects = projects
         self.approval_mgr = ApprovalManager()
 
     def _policy(self, tool_name: str, risk: str) -> str:
@@ -127,6 +129,21 @@ class SafetyGate:
         except ValueError:
             return "core"
 
+    def is_in_active_project(self, path: str) -> bool:
+        """True if path resolves inside the currently active user-selected project (and never inside LUMI core)."""
+        active = getattr(self.projects, "active", None)
+        if not active or not active.get("path"):
+            return False
+        if self.zone(path) == "core":
+            return False
+        try:
+            target = Path(str(path)).expanduser().resolve()
+            proj_root = Path(str(active["path"])).expanduser().resolve()
+            target.relative_to(proj_root)
+            return True
+        except (ValueError, OSError):
+            return False
+
     def check(self, tool_name: str, risk: str, session_id: str = "",
               args: dict | None = None, tainted: bool = False) -> tuple[str, str]:
         """Returns (allow|ask|block, reason). Block decisions logged here."""
@@ -147,6 +164,11 @@ class SafetyGate:
                 if tainted and policy != "auto":
                     return "ask", "taint:untrusted_data_in_turn"
                 return "allow", "override:write_in_workspace"
+            if self.is_in_active_project(path) and tool_name in {"write_file", "edit_file"} and policy != "block":
+                if tainted and policy != "auto":
+                    self.log(session_id, tool_name, args, "ask", "taint:untrusted_data_in_turn")
+                    return "ask", "taint:untrusted_data_in_turn"
+                return "allow", "override:write_in_active_project"
         if policy == "block":
             self.log(session_id, tool_name, args, "block", "policy:block")
             return "block", "policy"

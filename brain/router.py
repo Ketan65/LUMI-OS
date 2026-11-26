@@ -12,6 +12,26 @@ from brain.base import Brain, BrainReply
 
 LABEL = {"local": "ollama", "cloud": "nvidia", "gemini": "gemini", "hermes": "hermes3", "qwen": "qwen3:8b", "hybrid": "hybrid"}   # log-friendly provider names
 
+_CODING_KEYWORDS = (
+    "code", "python", "javascript", "typescript", "html", "css", "sql",
+    "refactor", "bug", "fix", "debug", "traceback", "exception", "syntaxerror",
+    "pytest", "unittest", "test", "function", "class", "module", "api",
+    "endpoint", "implement", "architect", "edit_file", "write_file", ".py", ".js",
+)
+
+
+def is_coding_intent(messages: list[dict]) -> bool:
+    """Return True if the turn involves code editing, debugging, or tool-assisted engineering."""
+    if not messages:
+        return False
+    if messages[-1].get("role") == "tool":
+        return True
+    for msg in reversed(messages):
+        if msg.get("role") == "user":
+            text = str(msg.get("content", "")).lower()
+            return any(kw in text for kw in _CODING_KEYWORDS)
+    return False
+
 
 class ModelRouter(Brain):
     """Drop-in Brain: orchestrator ise direct brain ki tarah use karta hai."""
@@ -30,6 +50,7 @@ class ModelRouter(Brain):
         rc = self.config.get("router") or {}
         self.enabled = bool(rc.get("enabled", True))
         self.policy = str(rc.get("policy", "prefer_local"))
+        self.auto_hybrid_coding = bool(rc.get("auto_hybrid_coding", False))
         self.fallback_to_local = bool(rc.get("fallback_to_local", True))
         self.key_present = bool(
             os.environ.get("NVIDIA_API_KEY")
@@ -116,21 +137,29 @@ class ModelRouter(Brain):
         return "Policy samjha nahi — use: /model local | /model hermes | /model qwen | /model cloud | /model gemini | /model hybrid"
 
     def _should_escalate_to_cloud(self, messages: list[dict]) -> bool:
-        """Auto-escalate complex coding, long prompts, or tool-error recovery turns to cloud."""
+        """Auto-escalate complex coding, multi-step tool chains, long prompts, or tool-error recovery turns to cloud."""
         if self.cloud is None or time.time() < self._cloud_down_until:
             return False
         if messages:
             last_msg = messages[-1]
             if last_msg.get("role") == "tool":
                 tool_out = str(last_msg.get("content", ""))
-                if any(marker in tool_out for marker in ("Error:", "SyntaxError", "Traceback", "failed")):
+                if any(marker in tool_out for marker in ("Error:", "SyntaxError", "Traceback", "FAILED", "failed")):
                     return True
+            # Deep multi-step tool chain (>=3 tool outputs in recent window) -> escalate before 8B context saturates
+            recent_tools = sum(1 for m in messages[-8:] if m.get("role") == "tool")
+            if recent_tools >= 3:
+                return True
         for msg in reversed(messages):
             if msg.get("role") == "user":
                 user_text = str(msg.get("content", "")).lower()
-                if len(user_text) > 450:
+                if len(user_text) > 400:
                     return True
-                if any(kw in user_text for kw in ("architect", "refactor", "multi-file", "full project", "production grade", "design system", "complex bug")):
+                if any(kw in user_text for kw in (
+                    "architect", "refactor", "multi-file", "full project",
+                    "production grade", "design system", "complex bug",
+                    "fix bug", "debug", "implement", "migrate", "end-to-end",
+                )):
                     return True
                 break
         return False
@@ -151,6 +180,8 @@ class ModelRouter(Brain):
     def chat(self, messages: list[dict],
              tools: list[dict] | None = None,
              on_token=None, temperature: float | None = None) -> BrainReply:
+        if temperature is None and is_coding_intent(messages):
+            temperature = 0.1
         if not self.enabled:                     # router off = direct local
             return self._attempt(self.local, "local", messages, tools, None,
                                  on_token, temperature)
@@ -202,7 +233,11 @@ class ModelRouter(Brain):
             fallback = self.local if self.fallback_to_local else None
             return self._attempt(self.cloud, "cloud", messages, tools, fallback,
                                  on_token, temperature)
-        # prefer_local: Ollama first, cloud fallback only if key ho
+        # prefer_local: Ollama first, UNLESS auto_hybrid_coding is enabled (and user didn't explicitly lock /model local)
+        if self.auto_hybrid_coding and self._override is None and self._should_escalate_to_cloud(messages):
+            fallback = self.local if self.fallback_to_local else None
+            return self._attempt(self.cloud, "cloud", messages, tools, fallback,
+                                 on_token, temperature)
         return self._attempt(self.local, "local", messages, tools, self.cloud,
                              on_token, temperature)
 

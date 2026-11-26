@@ -90,6 +90,37 @@ class ProjectRegistry:
         self.active = p
         return f"Ab {p['path']} pe focus 🎯 (stack: {p.get('stack') or '?'})"
 
+    def open_folder(self, path_or_name: str) -> str:
+        """One-step Active Workspace opener: activates existing project by name or auto-registers folder path."""
+        raw = str(path_or_name or "").strip().strip('"').strip("'")
+        if not raw:
+            return "Usage: /open <project_name_or_folder_path>"
+        existing = self.get(raw)
+        if existing is not None:
+            self.active = existing
+            return f"Active Workspace locked 🎯: {existing['name']} ({existing['path']}) — seamless AST-safe edit mode ON."
+        candidate = Path(raw).expanduser()
+        if not candidate.is_dir():
+            return f"Folder ya registered project nahi mila: {raw}"
+        resolved = candidate.resolve()
+        # Check if already registered by resolved path
+        for p in self.projects:
+            try:
+                if Path(str(p.get("path", ""))).resolve() == resolved:
+                    self.active = p
+                    return f"Active Workspace locked 🎯: {p['name']} ({p['path']}) — seamless AST-safe edit mode ON."
+            except OSError:
+                continue
+        proj_name = resolved.name or "project"
+        if self.get(proj_name):
+            proj_name = f"{proj_name}_{len(self.projects) + 1}"
+        add_msg = self.add(proj_name, str(resolved), stack="auto")
+        p_new = self.get(proj_name)
+        if p_new is None:
+            return add_msg
+        self.active = p_new
+        return f"Active Workspace registered & locked 🎯: {p_new['name']} -> {p_new['path']} (seamless AST-safe edit + backup mode ON)."
+
     def _merge_allow(self) -> None:
         # dynamic allowlist: registered roots append -> file tools + gate dono
         # same list object share karte hain (main.py se wiring)

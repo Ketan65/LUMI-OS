@@ -97,10 +97,12 @@ DOMAIN_CLUSTERS: dict[str, dict[str, set[str]]] = {
             "web", "search", "google", "internet", "url", "http", "https", "website",
             "browse", "page", "scrape", "news", "tech", "hackernews", "arxiv",
             "research", "deepsearch", "dossier", "paper", "article", "latest",
+            "localhost", "playwright", "browser", "frontend", "dom", "selector",
         },
         "tools": {
             "web_search", "web_read", "browse_page", "tech_briefing",
             "extract_page_links", "deep_web_research", "research_archive_list",
+            "verify_web_ui",
         },
     },
     "desktop_gui": {

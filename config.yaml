@@ -18,12 +18,11 @@ persona:
     User: recursion kya hota hai?
     SAHI: Recursion = function jo **base case** milne tak khud ko call karta hai; base case miss = stack overflow. Crisp Hinglish explanation + ek production tip (iteration/memoization).
 
-# orchestrator loop cap (tool iterations per user turn)
-max_iterations: 10
+# orchestrator loop cap (tool iterations per user turn; coding turns auto-expand to 25)
+max_iterations: 15
 
-# system prompt word budget (persona + lessons + facts) — persona-upgrade +
-# evolution lessons ke baad 600 chhota pad gaya tha, isliye 700
-prompt_word_budget: 700
+# system prompt word budget (persona + lessons + facts + SWE discipline)
+prompt_word_budget: 900
 
 # LLM sampling — local ollama options (cloud apni API pe alag se tune hota hai)
 llm:
@@ -185,7 +184,8 @@ voice:
 # model router (local <-> NVIDIA cloud, auto fallback)
 router:
   enabled: true
-  policy: prefer_local       # prefer_local | prefer_cloud (runtime: /model)
+  policy: prefer_local       # prefer_local | prefer_cloud | hybrid (runtime: /model)
+  auto_hybrid_coding: true   # normal chat = 100% free local; complex coding/errors = auto Cloud 550B
   cloud_provider: nvidia
   cloud_model: nvidia/nemotron-3-ultra-550b-a55b  # 550B model when switched via /model cloud
   fallback_to_local: true
